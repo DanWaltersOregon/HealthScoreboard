@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Training Log</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap');
+
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface2: #22263a;
+    --border: #2e3248;
+    --accent: #7c6aff;
+    --accent2: #3dd68c;
+    --warn: #ff6b6b;
+    --text: #e8e9f0;
+    --muted: #6b7099;
+    --mono: 'Space Mono', monospace;
+    --sans: 'Space Grotesk', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    padding: 20px 16px 40px;
+  }
+
+  header {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 28px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  header h1 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-family: var(--mono);
+  }
+
+  header span {
+    font-size: 0.75rem;
+    color: var(--muted);
+    font-family: var(--mono);
+  }
+
+  .tab-bar {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 24px;
+    background: var(--surface);
+    border-radius: 10px;
+    padding: 4px;
+  }
+
+  .tab-bar button {
+    flex: 1;
+    padding: 8px 4px;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--sans);
+    font-size: 0.78rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .tab-bar button.active {
+    background: var(--surface2);
+    color: var(--text);
+  }
+
+  .date-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+
+  .date-nav button {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    font-size: 1.1rem;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .date-label {
+    font-family: var(--mono);
+    font-size: 0.85rem;
+    color: var(--text);
+    text-align: center;
+  }
+
+  .date-label small {
+    display: block;
+    color: var(--muted);
+    font-size: 0.7rem;
+    margin-top: 2px;
+  }
+
+  .field-group {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+
+  .field {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .field:last-child { border-bottom: none; }
+
+  .field-label { font-size: 0.85rem; font-weight: 500; color: var(--text); }
+  .field-sub { font-size: 0.68rem; color: var(--muted); margin-top: 2px; }
+
+  .field-input { display: flex; align-items: center; gap: 8px; }
+
+  input[type="number"] {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 0.95rem;
+    padding: 6px 10px;
+    width: 72px;
+    text-align: center;
+    outline: none;
+  }
+
+  input[type="number"]:focus { border-color: var(--accent); }
+  input[type="number"]::-webkit-inner-spin-button { opacity: 0; }
+
+  .stepper { display: flex; gap: 4px; }
+
+  .stepper button {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    width: 28px; height: 28px;
+    font-size: 1rem;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .toggle-wrap { display: flex; gap: 6px; }
+
+  .toggle-btn {
+    padding: 6px 14px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--muted);
+    font-family: var(--sans);
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .toggle-btn.yes.active { background: var(--accent2); border-color: var(--accent2); color: #0f1117; }
+  .toggle-btn.no.active  { background: var(--warn); border-color: var(--warn); color: #fff; }
+  .toggle-btn.na.active  { background: var(--surface2); border-color: var(--accent); color: var(--accent); }
+
+  .save-btn {
+    width: 100%;
+    padding: 14px;
+    border-radius: 10px;
+    border: none;
+    background: var(--accent);
+    color: #fff;
+    font-family: var(--sans);
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    letter-spacing: 0.04em;
+    margin-top: 8px;
+    transition: opacity 0.15s;
+  }
+
+  .save-btn:active { opacity: 0.85; }
+  .save-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--accent2);
+    color: #0f1117;
+    font-weight: 700;
+    font-size: 0.85rem;
+    padding: 10px 20px;
+    border-radius: 30px;
+    font-family: var(--mono);
+    transition: transform 0.3s ease;
+    z-index: 100;
+    white-space: nowrap;
+  }
+
+  .toast.error { background: var(--warn); color: #fff; }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  .graph-controls { display: flex; gap: 8px; margin-bottom: 20px; }
+
+  select {
+    flex: 1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 0.85rem;
+    padding: 9px 12px;
+    outline: none;
+  }
+
+  .chart-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+  }
+
+  canvas { display: block; width: 100% !important; }
+
+  .no-data {
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    text-align: center;
+    padding: 40px 0;
+  }
+
+  .analysis-btn {
+    width: 100%;
+    padding: 14px;
+    border-radius: 10px;
+    border: 1px solid var(--accent);
+    background: transparent;
+    color: var(--accent);
+    font-family: var(--sans);
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    margin-bottom: 20px;
+    transition: all 0.15s;
+  }
+
+  .analysis-btn:hover { background: var(--accent); color: #fff; }
+  .analysis-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .analysis-output {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+    font-size: 0.88rem;
+    line-height: 1.65;
+    color: var(--text);
+    white-space: pre-wrap;
+    min-height: 80px;
+  }
+
+  .thinking { color: var(--muted); font-family: var(--mono); font-size: 0.75rem; }
+
+  .hidden { display: none; }
+
+  .history-entry {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    font-size: 0.8rem;
+    font-family: var(--mono);
+    color: var(--muted);
+  }
+
+  .history-entry strong { display: block; color: var(--text); margin-bottom: 6px; font-size: 0.82rem; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+
+  .chip {
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 0.7rem;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+  }
+
+  .chip.good { border-color: var(--accent2); color: var(--accent2); }
+  .chip.bad  { border-color: var(--warn); color: var(--warn); }
+  .chip.neu  { border-color: var(--accent); color: var(--accent); }
+
+  .sheet-link {
+    display: block;
+    text-align: center;
+    margin-bottom: 16px;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    text-decoration: none;
+  }
+  .sheet-link:hover { color: var(--accent); }
+
+  .spinner {
+    display: inline-block;
+    width: 12px; height: 12px;
+    border: 2px solid var(--muted);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Training Log</h1>
+  <span id="entryCount">—</span>
+</header>
+
+<div class="tab-bar">
+  <button class="active" onclick="showTab('log')">Log</button>
+  <button onclick="showTab('history')">History</button>
+  <button onclick="showTab('graph')">Graph</button>
+  <button onclick="showTab('analysis')">Analysis</button>
+</div>
+
+<!-- LOG TAB -->
+<div id="tab-log">
+  <div class="date-nav">
+    <button onclick="shiftDay(-1)">‹</button>
+    <div class="date-label">
+      <span id="displayDate"></span>
+      <small id="displayRelative"></small>
+    </div>
+    <button onclick="shiftDay(1)">›</button>
+  </div>
+
+  <div class="field-group">
+    <div class="field">
+      <div><div class="field-label">Sleep</div><div class="field-sub">hours last night</div></div>
+      <div class="field-input">
+        <div class="stepper">
+          <button onclick="step('sleep',-0.5)">−</button>
+          <button onclick="step('sleep',0.5)">+</button>
+        </div>
+        <input type="number" id="sleep" min="0" max="14" step="0.5" placeholder="—">
+      </div>
+    </div>
+    <div class="field">
+      <div><div class="field-label">HRV</div><div class="field-sub">Oura morning readiness</div></div>
+      <div class="field-input">
+        <div class="stepper">
+          <button onclick="step('hrv',-1)">−</button>
+          <button onclick="step('hrv',1)">+</button>
+        </div>
+        <input type="number" id="hrv" min="0" max="200" placeholder="—">
+      </div>
+    </div>
+    <div class="field">
+      <div><div class="field-label">Plant Score</div><div class="field-sub">beans / fruit / veg servings (max 5)</div></div>
+      <div class="field-input">
+        <div class="stepper">
+          <button onclick="step('plants',-1)">−</button>
+          <button onclick="step('plants',1)">+</button>
+        </div>
+        <input type="number" id="plants" min="0" max="5" placeholder="—">
+      </div>
+    </div>
+    <div class="field">
+      <div><div class="field-label">Run Miles</div><div class="field-sub">0 if rest day</div></div>
+      <div class="field-input">
+        <div class="stepper">
+          <button onclick="step('miles',-1)">−</button>
+          <button onclick="step('miles',1)">+</button>
+        </div>
+        <input type="number" id="miles" min="0" max="100" step="0.5" placeholder="—">
+      </div>
+    </div>
+  </div>
+
+  <div class="field-group">
+    <div class="field">
+      <div><div class="field-label">Latte-free?</div></div>
+      <div class="toggle-wrap">
+        <button class="toggle-btn yes" onclick="toggle('latte','Y',this)">Y</button>
+        <button class="toggle-btn no"  onclick="toggle('latte','N',this)">N</button>
+      </div>
+    </div>
+    <div class="field">
+      <div><div class="field-label">12-hr Fast?</div><div class="field-sub">N/A on Sat & Sun</div></div>
+      <div class="toggle-wrap">
+        <button class="toggle-btn yes" onclick="toggle('fast','Y',this)">Y</button>
+        <button class="toggle-btn no"  onclick="toggle('fast','N',this)">N</button>
+        <button class="toggle-btn na"  onclick="toggle('fast','NA',this)">—</button>
+      </div>
+    </div>
+    <div class="field">
+      <div><div class="field-label">Gym?</div></div>
+      <div class="toggle-wrap">
+        <button class="toggle-btn yes" onclick="toggle('gym','Y',this)">Y</button>
+        <button class="toggle-btn no"  onclick="toggle('gym','N',this)">N</button>
+      </div>
+    </div>
+    <div class="field">
+      <div><div class="field-label">Junk food-free?</div></div>
+      <div class="toggle-wrap">
+        <button class="toggle-btn yes" onclick="toggle('junk','Y',this)">Y</button>
+        <button class="toggle-btn no"  onclick="toggle('junk','N',this)">N</button>
+      </div>
+    </div>
+  </div>
+
+  <button class="save-btn" id="saveBtn" onclick="saveEntry()">Save Entry</button>
+  <a class="sheet-link" href="https://docs.google.com/spreadsheets/d/11dk1G6ObsmWSFCPhDqWiWqdUsDugvmbt0CU8CsRR4xc/edit" target="_blank">↗ view raw data in Google Sheets</a>
+</div>
+
+<!-- HISTORY TAB -->
+<div id="tab-history" class="hidden">
+  <div id="historyList"><div class="no-data">Loading...</div></div>
+</div>
+
+<!-- GRAPH TAB -->
+<div id="tab-graph" class="hidden">
+  <div class="graph-controls">
+    <select id="graphMetric" onchange="renderGraph()">
+      <option value="sleep">Sleep (hrs)</option>
+      <option value="hrv">HRV</option>
+      <option value="plants">Plant Score</option>
+      <option value="miles">Run Miles</option>
+    </select>
+  </div>
+  <div class="chart-wrap">
+    <canvas id="myChart" height="220"></canvas>
+    <div class="no-data hidden" id="noData">No data yet. Log some entries first.</div>
+  </div>
+</div>
+
+<!-- ANALYSIS TAB -->
+<div id="tab-analysis" class="hidden">
+  <button class="analysis-btn" id="analysisBtn" onclick="runAnalysis()">Analyze My Trends</button>
+  <div class="analysis-output" id="analysisOutput"><span class="thinking">Hit the button — I'll read your data and give you a straight opinion.</span></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+// ── CONFIG ──
+const SHEET_ID = '11dk1G6ObsmWSFCPhDqWiWqdUsDugvmbt0CU8CsRR4xc';
+const HEADERS  = ['Date','Sleep','HRV','Plants','Miles','Latte-free','Fast','Gym','Junk'];
+
+// ── STATE ──
+let currentDate = todayKey();
+let cachedRows  = null; // [{date, sleep, hrv, plants, miles, latte, fast, gym}]
+let toggleState = { latte: null, fast: null, gym: null, junk: null };
+let chartInstance = null;
+let sheetInitialized = false;
+
+function todayKey() {
+  return new Date().toISOString().slice(0,10);
+}
+
+// ── DATE NAV ──
+function shiftDay(d) {
+  const dt = new Date(currentDate + 'T12:00:00');
+  dt.setDate(dt.getDate() + d);
+  currentDate = dt.toISOString().slice(0,10);
+  updateDateDisplay();
+  loadDayIntoForm();
+}
+
+function updateDateDisplay() {
+  const dt = new Date(currentDate + 'T12:00:00');
+  document.getElementById('displayDate').textContent =
+    dt.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'});
+  const today = todayKey();
+  const diff = Math.round((new Date(currentDate)-new Date(today))/(1000*86400));
+  document.getElementById('displayRelative').textContent =
+    diff === 0 ? 'Today' : diff === -1 ? 'Yesterday' : diff < 0 ? `${Math.abs(diff)} days ago` : `${diff} days ahead`;
+}
+
+// ── FORM HELPERS ──
+function step(id, delta) {
+  const el = document.getElementById(id);
+  let v = parseFloat(el.value);
+  if (isNaN(v)) v = 0;
+  v = Math.round((v + delta) * 100) / 100;
+  const min = parseFloat(el.min), max = parseFloat(el.max);
+  el.value = Math.min(max, Math.max(min, v));
+}
+
+function toggle(field, val, btn) {
+  toggleState[field] = val;
+  btn.closest('.toggle-wrap').querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function clearForm() {
+  ['sleep','hrv','plants','miles'].forEach(id => document.getElementById(id).value = '');
+  toggleState = { latte: null, fast: null, gym: null, junk: null };
+  document.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+}
+
+function loadDayIntoForm() {
+  clearForm();
+  if (!cachedRows) return;
+  const entry = cachedRows.find(r => r.date === currentDate);
+  if (!entry) return;
+  if (entry.sleep != null) document.getElementById('sleep').value = entry.sleep;
+  if (entry.hrv   != null) document.getElementById('hrv').value   = entry.hrv;
+  if (entry.plants != null) document.getElementById('plants').value = entry.plants;
+  if (entry.miles  != null) document.getElementById('miles').value  = entry.miles;
+  ['latte','fast','gym','junk'].forEach(f => {
+    if (entry[f]) {
+      toggleState[f] = entry[f];
+      const btn = document.querySelector(`.toggle-btn[onclick="toggle('${f}','${entry[f]}',this)"]`);
+      if (btn) btn.classList.add('active');
+    }
+  });
+}
+
+// ── GOOGLE SHEETS via Claude API ──
+async function callClaude(systemPrompt, userMessage) {
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-6',
+      max_tokens: 1000,
+      mcp_servers: [{
+        type: 'url',
+        url: 'https://drivemcp.googleapis.com/mcp/v1',
+        name: 'google-drive-mcp'
+      }],
+      system: systemPrompt,
+      messages: [{ role: 'user', content: userMessage }]
+    })
+  });
+  if (!res.ok) throw new Error(`API error: ${res.status}`);
+  return await res.json();
+}
+
+function extractText(json) {
+  return (json.content || []).filter(b => b.type === 'text').map(b => b.text).join('\n').trim();
+}
+
+async function ensureHeaders() {
+  if (sheetInitialized) return;
+  await callClaude(
+    `You have access to Google Drive MCP. The user has a Google Sheet with ID "${SHEET_ID}". 
+Check if the first row has these exact headers: Date, Sleep, HRV, Plants, Miles, Latte-free, Fast, Gym.
+If not, write them to row 1. Use the Sheets API via MCP. Respond only: "done"`,
+    'Initialize headers if needed.'
+  );
+  sheetInitialized = true;
+}
+
+async function fetchAllRows() {
+  const json = await callClaude(
+    `You have Google Drive MCP access. Read the Google Sheet with ID "${SHEET_ID}".
+Return ALL rows as a JSON array. Each row object: {date, sleep, hrv, plants, miles, latte, fast, gym}.
+Row 1 is headers (skip it). Numeric fields as numbers or null. Toggle fields as strings "Y","N","NA" or null.
+Return ONLY valid JSON array, nothing else.`,
+    'Fetch all training log rows.'
+  );
+  const text = extractText(json);
+  const clean = text.replace(/```json|```/g,'').trim();
+  return JSON.parse(clean);
+}
+
+async function upsertRow(entry) {
+  await callClaude(
+    `You have Google Drive MCP access. The Google Sheet ID is "${SHEET_ID}".
+Headers in row 1: Date, Sleep, HRV, Plants, Miles, Latte-free, Fast, Gym.
+Find a row where column A matches the date "${entry.date}".
+If found, UPDATE that row with the new values.
+If not found, APPEND a new row.
+Values: Date="${entry.date}", Sleep=${entry.sleep??''}, HRV=${entry.hrv??''}, Plants=${entry.plants??''}, Miles=${entry.miles??''}, Latte-free="${entry.latte??''}", Fast="${entry.fast??''}", Gym="${entry.gym??''}", Junk="${entry.junk??''}".
+Respond only: "saved"`,
+    `Save entry for ${entry.date}.`
+  );
+}
+
+// ── MAIN ACTIONS ──
+async function saveEntry() {
+  const btn = document.getElementById('saveBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>Saving...';
+
+  const entry = {
+    date:   currentDate,
+    sleep:  parseFloat(document.getElementById('sleep').value) || null,
+    hrv:    parseFloat(document.getElementById('hrv').value)   || null,
+    plants: document.getElementById('plants').value !== '' ? parseFloat(document.getElementById('plants').value) : null,
+    miles:  document.getElementById('miles').value  !== '' ? parseFloat(document.getElementById('miles').value)  : null,
+    latte:  toggleState.latte,
+    fast:   toggleState.fast,
+    gym:    toggleState.gym,
+    junk:   toggleState.junk,
+  };
+
+  try {
+    await ensureHeaders();
+    await upsertRow(entry);
+
+    // update cache
+    if (cachedRows) {
+      const idx = cachedRows.findIndex(r => r.date === currentDate);
+      if (idx >= 0) cachedRows[idx] = entry; else cachedRows.push(entry);
+      cachedRows.sort((a,b) => a.date.localeCompare(b.date));
+    }
+
+    updateEntryCount();
+    showToast('Saved to Google Sheets ✓', false);
+  } catch(e) {
+    showToast('Save failed — check connection', true);
+    console.error(e);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Save Entry';
+  }
+}
+
+async function loadAllData() {
+  try {
+    await ensureHeaders();
+    cachedRows = await fetchAllRows();
+    updateEntryCount();
+    loadDayIntoForm();
+  } catch(e) {
+    cachedRows = [];
+    console.error('Could not load sheet data:', e);
+  }
+}
+
+function updateEntryCount() {
+  const n = cachedRows ? cachedRows.length : 0;
+  document.getElementById('entryCount').textContent = `${n} entr${n===1?'y':'ies'}`;
+}
+
+// ── TABS ──
+function showTab(name) {
+  ['log','history','graph','analysis'].forEach(t => {
+    document.getElementById('tab-'+t).classList.toggle('hidden', t !== name);
+  });
+  document.querySelectorAll('.tab-bar button').forEach((b,i) => {
+    b.classList.toggle('active', ['log','history','graph','analysis'][i] === name);
+  });
+  if (name === 'graph')   renderGraph();
+  if (name === 'history') renderHistory();
+}
+
+// ── HISTORY ──
+function renderHistory() {
+  const el = document.getElementById('historyList');
+  if (!cachedRows || !cachedRows.length) {
+    el.innerHTML = '<div class="no-data">No entries yet.</div>';
+    return;
+  }
+  const sorted = [...cachedRows].sort((a,b) => b.date.localeCompare(a.date));
+  el.innerHTML = sorted.map(e => {
+    const dt = new Date(e.date+'T12:00:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+    const chips = [];
+    if (e.sleep != null) chips.push(`<span class="chip neu">😴 ${e.sleep}h</span>`);
+    if (e.hrv   != null) chips.push(`<span class="chip neu">HRV ${e.hrv}</span>`);
+    if (e.plants != null) chips.push(`<span class="chip ${e.plants>=4?'good':'neu'}">🌱 ${e.plants}/5</span>`);
+    if (e.miles  != null && e.miles > 0) chips.push(`<span class="chip neu">🏃 ${e.miles}mi</span>`);
+    if (e.latte  === 'Y') chips.push(`<span class="chip good">latte-free</span>`);
+    if (e.fast   === 'Y') chips.push(`<span class="chip good">fasted</span>`);
+    if (e.gym    === 'Y') chips.push(`<span class="chip good">gym</span>`);
+    if (e.junk   === 'Y') chips.push(`<span class="chip bad">junk food</span>`);
+    return `<div class="history-entry"><strong>${dt}</strong><div class="chips">${chips.join('')}</div></div>`;
+  }).join('');
+}
+
+// ── GRAPH ──
+function renderGraph() {
+  const metric = document.getElementById('graphMetric').value;
+  const rows = cachedRows || [];
+  const labels = [], values = [];
+  [...rows].sort((a,b)=>a.date.localeCompare(b.date)).forEach(r => {
+    const v = r[metric];
+    if (v != null) { labels.push(r.date.slice(5)); values.push(v); }
+  });
+
+  const noData = document.getElementById('noData');
+  const canvas = document.getElementById('myChart');
+
+  if (!values.length) {
+    noData.classList.remove('hidden');
+    canvas.classList.add('hidden');
+    return;
+  }
+  noData.classList.add('hidden');
+  canvas.classList.remove('hidden');
+
+  if (chartInstance) chartInstance.destroy();
+  chartInstance = new Chart(canvas.getContext('2d'), {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [{
+        data: values,
+        borderColor: '#7c6aff',
+        backgroundColor: 'rgba(124,106,255,0.08)',
+        borderWidth: 2,
+        pointBackgroundColor: '#7c6aff',
+        pointRadius: 4,
+        tension: 0.35,
+        fill: true,
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { ticks: { color: '#6b7099', font: { family: 'Space Mono', size: 10 } }, grid: { color: '#2e3248' } },
+        y: { ticks: { color: '#6b7099', font: { family: 'Space Mono', size: 10 } }, grid: { color: '#2e3248' } }
+      }
+    }
+  });
+}
+
+// ── ANALYSIS ──
+async function runAnalysis() {
+  const out = document.getElementById('analysisOutput');
+  const btn = document.getElementById('analysisBtn');
+  const rows = cachedRows || [];
+
+  if (rows.length < 3) {
+    out.textContent = "Log at least 3 days before asking me to find patterns. You're not giving me much to work with.";
+    return;
+  }
+
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>Reading your data...';
+  out.innerHTML = '<span class="thinking">Analyzing...</span>';
+
+  const summary = [...rows].sort((a,b)=>a.date.localeCompare(b.date)).map(r =>
+    `${r.date}: sleep=${r.sleep??'?'}h, HRV=${r.hrv??'?'}, plants=${r.plants??'?'}/5, miles=${r.miles??'?'}, latte-free=${r.latte??'?'}, fast=${r.fast??'?'}, gym=${r.gym??'?'}, junk=${r.junk??'?'}`
+  ).join('\n');
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-6',
+        max_tokens: 1000,
+        system: `You are a no-nonsense performance advisor for an ultramarathon athlete training for a 100-mile race in September. They run 4x/week, lift 5x/week, eat mostly plant-based, use an Oura ring for HRV.
+
+Analyze their training log and give a direct, data-backed opinion on trends. Lead with the most uncomfortable truth first. Be specific about correlations. Dry humor welcome. No filler. No hedging unless genuinely uncertain. Under 250 words. Plain text only.`,
+        messages: [{ role: 'user', content: `Training log:\n\n${summary}` }]
+      })
+    });
+    const json = await res.json();
+    out.textContent = (json.content||[]).find(b=>b.type==='text')?.text || 'No response.';
+  } catch(e) {
+    out.textContent = 'Analysis failed. Check connection.';
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Analyze My Trends';
+  }
+}
+
+// ── TOAST ──
+function showToast(msg, isError=false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.toggle('error', isError);
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ── INIT ──
+updateDateDisplay();
+loadAllData();
+</script>
+</body>
+</html>
